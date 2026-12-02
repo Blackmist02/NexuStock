@@ -6,7 +6,8 @@ import s from "./conoce.module.css";
 
 /**
  * Página pública «Conoce NexuStock»: muestra qué hace la plataforma y qué logra, sin iniciar sesión.
- * Es el destino del código QR de la presentación. Contenido estático (cifras de la evaluación 2024).
+ * Es el destino del código QR de la presentación y es solo demostrativa (sin acceso a la plataforma).
+ * Contenido estático: cifras de la simulación 2024 (notebook 04) y del modelo 1.1.0 (notebook 03).
  */
 export const metadata: Metadata = {
   title: "Conoce NexuStock",
@@ -15,9 +16,26 @@ export const metadata: Metadata = {
 };
 
 const IMPACTO = [
-  { cifra: "$8,6 M", texto: "de ahorro anual con los datos reales de 2024" },
-  { cifra: "−84 %", texto: "de merma por vencimiento" },
-  { cifra: "−18 %", texto: "de venta perdida por quiebre de stock" },
+  { cifra: "$8,6 M", texto: "de ahorro anual estimado con los datos reales de 2024" },
+  { cifra: "−85 %", texto: "de carne vencida en la cámara" },
+  { cifra: "−18 %", texto: "de carne que faltó en el mesón" },
+];
+
+const MIRADAS = [
+  {
+    quien: "Cliente",
+    titulo: "Quien compra en el mesón",
+    puntos: ["Encuentra su corte cuando lo busca", "Carne más fresca: se guarda menos tiempo en la cámara"],
+  },
+  {
+    quien: "Carnicero",
+    titulo: "Quien decide cuánto comprarle al proveedor",
+    puntos: [
+      "Compra lo justo y no pierde carne",
+      "Sabe qué pedir, cuánto y hasta qué día",
+      "Lo entiende de un vistazo, también desde el celular",
+    ],
+  },
 ];
 
 const PASOS = [
@@ -47,9 +65,9 @@ const VISTAS = [
 
 const MOTOR = [
   { cifra: "5,2 kg", texto: "error medio por producto y semana (MAE)" },
-  { cifra: "−7 %", texto: "de error frente al promedio simple" },
-  { cifra: "59 ms", texto: "tiempo de respuesta de la predicción" },
-  { cifra: "Respaldo", texto: "si el modelo no responde, se usa el promedio histórico" },
+  { cifra: "−7 %", texto: "de error frente al promedio de 8 semanas, también con feriados" },
+  { cifra: "109 ms", texto: "tiempo de respuesta medido en las pruebas (tope de 2 s)" },
+  { cifra: "Respaldo", texto: "si el modelo no responde, usa el promedio histórico: nunca falta una sugerencia" },
 ];
 
 const STACK = ["Next.js", "Node.js · Express", "Python · scikit-learn", "PostgreSQL", "Docker", "CI/CD"];
@@ -61,9 +79,6 @@ export default function ConocePage() {
       <header className={s.top}>
         <Link href="/conoce" aria-label="NexuStock">
           <Logo width={120} height={44} />
-        </Link>
-        <Link href="/login" className={s.btnGhost}>
-          Iniciar sesión
         </Link>
       </header>
 
@@ -92,20 +107,42 @@ export default function ConocePage() {
 
         <section className={s.section}>
           <p className={s.label}>El problema</p>
-          <h2 className={s.h2}>Comprar sin datos cuesta caro</h2>
+          <h2 className={s.h2}>Comprar por intuición cuesta caro</h2>
           <div className={s.problema}>
             <div className={s.card}>
+              <span className={s.quien}>Carnicero</span>
               <span className={s.cifraSm}>6,2 %</span>
-              <span>de lo comprado se perdió por vencimiento</span>
+              <span>de lo comprado se venció en la cámara: cerca de 2,8 toneladas en el año</span>
             </div>
             <div className={s.card}>
+              <span className={s.quien}>Cliente</span>
               <span className={s.cifraSm}>3,3 %</span>
-              <span>de la demanda no se pudo atender por falta de stock</span>
+              <span>de lo que pidieron no estaba en el mesón</span>
             </div>
             <div className={`${s.card} ${s.cardDark}`}>
+              <span className={s.quien}>El negocio</span>
               <span className={s.cifraSm}>$12,8 M</span>
-              <span>perdidos en un año entre merma y ventas que no se concretaron</span>
+              <span>perdidos en un año entre carne vencida y ventas que no se concretaron</span>
             </div>
+          </div>
+          <p className={s.nota}>El Buen Pastor, carnicería de la región de O&apos;Higgins · registros de 2024.</p>
+        </section>
+
+        <section className={s.section}>
+          <p className={s.label}>Para quién</p>
+          <h2 className={s.h2}>Dos miradas, un mismo pedido</h2>
+          <div className={s.miradas}>
+            {MIRADAS.map((m) => (
+              <div key={m.quien} className={s.card}>
+                <span className={s.quien}>{m.quien}</span>
+                <h3 className={s.h3}>{m.titulo}</h3>
+                <ul className={s.lista}>
+                  {m.puntos.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -122,7 +159,7 @@ export default function ConocePage() {
             ))}
           </ol>
           <p className={s.formula}>
-            Pedido sugerido = demanda proyectada × (1 + margen de seguridad) − stock actual
+            Pedido sugerido = venta esperada + 20 % de margen de seguridad − stock en la cámara
           </p>
         </section>
 
@@ -153,6 +190,10 @@ export default function ConocePage() {
         <section className={s.section}>
           <p className={s.label}>Motor predictivo</p>
           <h2 className={s.h2}>Entrenado con 2022–2023, probado a ciegas en 2024</h2>
+          <p className={s.lead}>
+            Un corte típico vende unos 34 kg a la semana. El modelo se equivoca en promedio unos 5 kg, y el 20 % extra
+            del pedido cubre ese error: el cliente encuentra su corte y al carnicero no le sobra carne que se venza.
+          </p>
           <div className={s.motor}>
             {MOTOR.map((m) => (
               <div key={m.cifra} className={s.card}>
@@ -161,6 +202,10 @@ export default function ConocePage() {
               </div>
             ))}
           </div>
+          <p className={s.nota}>
+            Random Forest fue el de menor error entre los cuatro modelos comparados: promedio de 8 semanas, regresión
+            lineal, Ridge y Random Forest.
+          </p>
         </section>
 
         <section className={s.section}>
@@ -194,15 +239,11 @@ export default function ConocePage() {
               <span>Data Scientist</span>
             </div>
           </div>
-          <p className={s.nota}>Proyecto Capstone · Ingeniería en Informática · Duoc UC, sede Alameda · 2026</p>
         </section>
       </main>
 
       <footer className={s.foot}>
-        <span>¿Ya tienes una cuenta?</span>
-        <Link href="/login" className={s.btn}>
-          Iniciar sesión
-        </Link>
+        <span>Proyecto Capstone · Ingeniería en Informática · Duoc UC, sede Alameda · 2026</span>
       </footer>
     </div>
   );

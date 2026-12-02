@@ -48,10 +48,12 @@ Con esa proyección el sistema genera automáticamente **sugerencias de compra**
 
 Entrenado con 2022–2023 y evaluado con las 52 semanas de 2024 (error medio absoluto, kg por producto y semana):
 
-| Métrica | Random Forest **1.1.0** (activo) | Random Forest 1.0.0 | Línea base |
-| --- | --- | --- | --- |
-| Semanas en general | 5,237 | 5,144 | 5,64 |
-| Semanas con feriados | 8,933 | 8,835 | 9,80 |
+| Métrica | Random Forest **1.1.0** (activo) | Línea base (mismos datos) | Random Forest 1.0.0 | Línea base (datos originales) |
+| --- | --- | --- | --- | --- |
+| Semanas en general | 5,237 | 5,63 | 5,144 | 5,64 |
+| Semanas con feriados | 8,933 | 9,61 | 8,835 | 9,80 |
+
+La línea base es el promedio de las 8 semanas anteriores. Cada versión se compara con la línea base calculada sobre sus mismos datos: con el modelo activo, Random Forest tiene un 7 % menos de error tanto en semanas generales como con feriados. También se compararon regresión lineal (5,53 y 9,59) y Ridge (5,52 y 9,60), en [`src ML/notebooks/03_modelado.ipynb`](src%20ML/notebooks/03_modelado.ipynb).
 
 La versión 1.1.0 incorpora el 18 y 19 de septiembre como días de atención: en los datos originales aparecían sin ventas y el cliente confirmó que el local sí abre esos días, por lo que se reconstruyeron.
 
