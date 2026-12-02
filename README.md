@@ -48,14 +48,16 @@ Con esa proyección el sistema genera automáticamente **sugerencias de compra**
 
 Entrenado con 2022–2023 y evaluado con las 52 semanas de 2024 (error medio absoluto, kg por producto y semana):
 
-| Métrica | Random Forest **1.1.0** (activo) | Random Forest 1.0.0 | Línea base |
-| --- | --- | --- | --- |
-| Semanas en general | 5,237 | 5,144 | 5,64 |
-| Semanas con feriados | 8,933 | 8,835 | 9,80 |
+| Métrica | Random Forest **1.1.0** (activo) | Línea base (mismos datos) | Random Forest 1.0.0 | Línea base (datos originales) |
+| --- | --- | --- | --- | --- |
+| Semanas en general | 5,237 | 5,63 | 5,144 | 5,64 |
+| Semanas con feriados | 8,933 | 9,61 | 8,835 | 9,80 |
+
+La línea base es el promedio de las 8 semanas anteriores. Cada versión se compara con la línea base calculada sobre sus mismos datos: con el modelo activo, Random Forest tiene un 7 % menos de error tanto en semanas generales como con feriados. También se compararon regresión lineal (5,53 y 9,59) y Ridge (5,52 y 9,60), en [`src ML/notebooks/03_modelado.ipynb`](src%20ML/notebooks/03_modelado.ipynb).
 
 La versión 1.1.0 incorpora el 18 y 19 de septiembre como días de atención: en los datos originales aparecían sin ventas y el cliente confirmó que el local sí abre esos días, por lo que se reconstruyeron.
 
-En una simulación sobre el periodo de prueba 2024 (hecha con la versión 1.0.0), usar las sugerencias de compra reduce la merma de 6,2 % a 1,1 % y la venta perdida de 3,0 % a 2,6 %, con un ahorro anual estimado de $8.318.026 CLP. Es una simulación sobre los datos reales de El Buen Pastor, no una medición con NexuStock operando en el negocio (ver [`src ML/notebooks/04_evaluacion_impacto.ipynb`](src%20ML/notebooks/04_evaluacion_impacto.ipynb)).
+En una simulación día a día sobre el periodo de prueba 2024 (predicciones del modelo 1.1.0 y margen de seguridad de 20 %), usar las sugerencias de compra reduce la merma de 6,2 % a 1,0 % de lo comprado y la venta perdida de 3,3 % a 2,7 % de la demanda. El costo anual de merma y venta perdida baja de $12,78 M a $4,16 M, un ahorro estimado de $8.627.638 CLP. Es una simulación sobre los datos reales de El Buen Pastor, no una medición con NexuStock operando en el negocio (ver [`src ML/notebooks/04_evaluacion_impacto.ipynb`](src%20ML/notebooks/04_evaluacion_impacto.ipynb)).
 
 ---
 
@@ -169,7 +171,7 @@ El segundo reinicia el backend para que tome el modelo recién registrado. **No 
 
 La prueba simula el uso real de la plataforma: el sistema está en el **lunes 23-09-2024** con la historia cargada hasta el domingo anterior, y el encargado sube las ventas, compras y mermas de esa semana para obtener la proyección y las sugerencias de compra de la semana siguiente.
 
-Los tres archivos de prueba están versionados en [`src ML/data/plantillas/`](src%20ML/data/plantillas/), en el mismo formato que las plantillas que descarga la plataforma (separador `;` y coma decimal, como los guarda Excel):
+Los archivos de prueba están versionados en [`src ML/data/plantillas para testing/`](src%20ML/data/plantillas%20para%20testing/) (con un README que explica cuál usar), en el mismo formato que las plantillas que descarga la plataforma (separador `;` y coma decimal, como los guarda Excel):
 
 | Archivo | Contenido (23 al 29-09-2024) |
 | --- | --- |
@@ -239,7 +241,7 @@ Render Free apaga el backend después de 15 minutos sin uso. La primera petició
 
 ### Aplicar las mismas pruebas en la demo
 
-Los CSV son los mismos de [`src ML/data/plantillas/`](src%20ML/data/plantillas/) (descargarlos desde GitHub con *Download raw file*).
+Los CSV son los mismos de [`src ML/data/plantillas para testing/`](src%20ML/data/plantillas%20para%20testing/) (descargarlos desde GitHub con *Download raw file*). Si se deshace desde una fecha anterior al 23-09-2024, hay que subir las plantillas del **año completo** (`*_2024-01-01_2024-09-29.csv`): las de la semana dejarían días sin movimientos y la revisión lo avisa con «Faltan movimientos…».
 
 1. Entrar en https://nexustock-omega.vercel.app/login con la cuenta de administrador.
 2. **Configuración → Carga de datos → Deshacer movimientos desde una fecha:** elegir `23-09-2024`, *Revisar* y *Deshacer*. La demo ya tiene esa semana cargada; esto la quita y deja la fecha del sistema en el 23-09-2024.
