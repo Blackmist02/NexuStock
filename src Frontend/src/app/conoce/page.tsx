@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { Contador, Galeria, Revelar, type Vista } from "./Animado";
 import s from "./conoce.module.css";
 
 /**
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
 };
 
 const IMPACTO = [
-  { cifra: "$8,6 M", texto: "de ahorro anual estimado con los datos reales de 2024" },
-  { cifra: "−85 %", texto: "de carne vencida en la cámara" },
-  { cifra: "−18 %", texto: "de carne que faltó en el mesón" },
+  { valor: 8.6, decimales: 1, prefijo: "$", sufijo: " M", texto: "de ahorro anual estimado con los datos reales de 2024" },
+  { valor: -85, decimales: 0, prefijo: "", sufijo: " %", texto: "de carne vencida en la cámara" },
+  { valor: -18, decimales: 0, prefijo: "", sufijo: " %", texto: "de carne que faltó en el mesón" },
 ];
 
 const MIRADAS = [
@@ -56,11 +57,11 @@ const PASOS = [
   },
 ];
 
-const VISTAS = [
-  { src: "/conoce/dashboard.webp", titulo: "Dashboard", texto: "Semáforo de stock, indicadores y sugerencias de compra de la semana." },
-  { src: "/conoce/alertas.webp", titulo: "Alertas", texto: "Productos en riesgo con la cantidad sugerida y la fecha límite de pedido." },
-  { src: "/conoce/prediccion.webp", titulo: "Predicción", texto: "Demanda proyectada por producto frente a lo vendido realmente." },
-  { src: "/conoce/precision.webp", titulo: "Precisión del modelo", texto: "Error medio (MAE) por producto, transparente para el usuario." },
+const VISTAS: Vista[] = [
+  { src: "/conoce/vista-dashboard.webp", titulo: "Dashboard", texto: "Indicadores del inventario y venta real frente a la proyectada por el modelo." },
+  { src: "/conoce/vista-inventario.webp", titulo: "Inventario", texto: "Stock, mínimo y estado de cada producto: quiebre, bajo u óptimo." },
+  { src: "/conoce/vista-prediccion.webp", titulo: "Predicción", texto: "Demanda proyectada frente a lo vendido, con feriados y eventos marcados." },
+  { src: "/conoce/vista-precision.webp", titulo: "Precisión del modelo", texto: "Error medio (MAE) del modelo, transparente para el usuario." },
 ];
 
 const MOTOR = [
@@ -83,29 +84,58 @@ export default function ConocePage() {
       </header>
 
       <main>
-        <section className={s.hero}>
-          <p className={s.eyebrow}>Inventario predictivo para carnicerías</p>
-          <h1 className={s.h1}>
-            Compra lo justo.
-            <br />
-            <span className={s.accent}>Vende lo que tu cliente busca.</span>
-          </h1>
-          <p className={s.lead}>
-            NexuStock proyecta la demanda de cada producto y te dice cuánto y cuándo pedir, para que la carne no se
-            venza en la cámara ni falte en el mesón.
-          </p>
-          <div className={s.impacto}>
+        <section className={s.heroWrap}>
+          <div className={s.brillo} aria-hidden="true" />
+          <div className={s.hero}>
+            <div className={s.heroTexto}>
+              <p className={`${s.eyebrow} ${s.entra}`}>Inventario predictivo para carnicerías</p>
+              <h1 className={`${s.h1} ${s.entra} ${s.entra2}`}>
+                Compra lo justo.
+                <br />
+                <span className={s.accent}>Vende lo que tu cliente busca.</span>
+              </h1>
+              <p className={`${s.lead} ${s.entra} ${s.entra3}`}>
+                NexuStock proyecta la demanda de cada producto y te dice cuánto y cuándo pedir, para que la carne no se
+                venza en la cámara ni falte en el mesón.
+              </p>
+            </div>
+            <div className={s.escena} aria-hidden="true">
+              <div className={s.ventana}>
+                <div className={s.barra}>
+                  <span />
+                  <span />
+                  <span />
+                  <em>nexustock-omega.vercel.app</em>
+                </div>
+                <Image
+                  src="/conoce/hero-escritorio.webp"
+                  alt=""
+                  width={1600}
+                  height={900}
+                  sizes="(max-width: 760px) 92vw, 560px"
+                  priority
+                  className={s.ventanaImg}
+                />
+              </div>
+              <div className={s.telefono}>
+                <Image src="/conoce/hero-movil.webp" alt="" width={540} height={1080} sizes="150px" priority className={s.telefonoImg} />
+              </div>
+            </div>
+          </div>
+          <div className={`${s.impacto} ${s.entra} ${s.entra4}`}>
             {IMPACTO.map((i) => (
-              <div key={i.cifra} className={s.stat}>
-                <span className={s.cifra}>{i.cifra}</span>
+              <div key={i.texto} className={s.stat}>
+                <span className={s.cifra}>
+                  <Contador valor={i.valor} decimales={i.decimales} prefijo={i.prefijo} sufijo={i.sufijo} />
+                </span>
                 <span className={s.statTxt}>{i.texto}</span>
               </div>
             ))}
           </div>
-          <p className={s.nota}>Simulación día a día sobre los registros reales de una carnicería en 2024.</p>
+          <p className={`${s.nota} ${s.notaHero}`}>Simulación día a día sobre los registros reales de una carnicería en 2024.</p>
         </section>
 
-        <section className={s.section}>
+        <Revelar className={s.section}>
           <p className={s.label}>El problema</p>
           <h2 className={s.h2}>Comprar por intuición cuesta caro</h2>
           <div className={s.problema}>
@@ -126,9 +156,9 @@ export default function ConocePage() {
             </div>
           </div>
           <p className={s.nota}>El Buen Pastor, carnicería de la región de O&apos;Higgins · registros de 2024.</p>
-        </section>
+        </Revelar>
 
-        <section className={s.section}>
+        <Revelar className={s.section}>
           <p className={s.label}>Para quién</p>
           <h2 className={s.h2}>Dos miradas, un mismo pedido</h2>
           <div className={s.miradas}>
@@ -144,9 +174,9 @@ export default function ConocePage() {
               </div>
             ))}
           </div>
-        </section>
+        </Revelar>
 
-        <section className={s.section}>
+        <Revelar className={s.section}>
           <p className={s.label}>Cómo funciona</p>
           <h2 className={s.h2}>Registrar, proyectar, alertar</h2>
           <ol className={s.pasos}>
@@ -161,33 +191,16 @@ export default function ConocePage() {
           <p className={s.formula}>
             Pedido sugerido = venta esperada + 20 % de margen de seguridad − stock en la cámara
           </p>
-        </section>
+        </Revelar>
 
-        <section className={s.section}>
+        <Revelar className={s.section}>
           <p className={s.label}>La plataforma</p>
           <h2 className={s.h2}>Pensada para decidir de un vistazo</h2>
-          <div className={s.vistas}>
-            {VISTAS.map((v, i) => (
-              <figure key={v.src} className={s.vista}>
-                <Image
-                  src={v.src}
-                  alt={`Vista ${v.titulo} de NexuStock`}
-                  width={1440}
-                  height={900}
-                  sizes="(max-width: 760px) 100vw, 50vw"
-                  className={s.img}
-                  loading={i === 0 ? "eager" : "lazy"}
-                />
-                <figcaption>
-                  <strong>{v.titulo}</strong>
-                  <span>{v.texto}</span>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
+          <Galeria vistas={VISTAS} />
+          <p className={s.nota}>Toca una vista para verla en grande.</p>
+        </Revelar>
 
-        <section className={s.section}>
+        <Revelar className={s.section}>
           <p className={s.label}>Motor predictivo</p>
           <h2 className={s.h2}>Entrenado con 2022–2023, probado a ciegas en 2024</h2>
           <p className={s.lead}>
@@ -206,9 +219,9 @@ export default function ConocePage() {
             Random Forest fue el de menor error entre los cuatro modelos comparados: promedio de 8 semanas, regresión
             lineal, Ridge y Random Forest.
           </p>
-        </section>
+        </Revelar>
 
-        <section className={s.section}>
+        <Revelar className={s.section}>
           <p className={s.label}>Tecnología y seguridad</p>
           <h2 className={s.h2}>Una plataforma web segura, disponible en línea</h2>
           <div className={s.chips}>
@@ -225,9 +238,9 @@ export default function ConocePage() {
               </span>
             ))}
           </div>
-        </section>
+        </Revelar>
 
-        <section className={`${s.section} ${s.equipo}`}>
+        <Revelar className={`${s.section} ${s.equipo}`}>
           <p className={s.label}>Equipo</p>
           <div className={s.personas}>
             <div className={s.persona}>
@@ -239,7 +252,7 @@ export default function ConocePage() {
               <span>Data Scientist</span>
             </div>
           </div>
-        </section>
+        </Revelar>
       </main>
 
       <footer className={s.foot}>
