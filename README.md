@@ -73,7 +73,7 @@ NexuStock/
 ├── Fase 2/                     Desarrollo del proyecto APT
 │   ├── Evidencias Grupales/        guía de desarrollo e informe final
 │   ├── Evidencias Individuales/    diario de reflexión de cada integrante
-│   └── Evidencias Proyecto/        Documento 01 (requerimientos), Documento 02 (diseño UML), actas de avance firmadas, presentación y video
+│   └── Evidencias Proyecto/        Documento 01 (requerimientos), Documento 02 (diseño UML), actas de control de avance (entregadas y revisadas por el docente), estudio de viabilidad, presentaciones y video
 ├── Fase 3/                     Presentación final
 │   ├── Evidencias Grupales/        presentación final del proyecto
 │   └── Evidencias Individuales/    diario de reflexión de cada integrante
