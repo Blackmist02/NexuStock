@@ -1,137 +1,231 @@
-# NexuStock
+<div align="center">
 
-Sistema web inteligente de gestión y predicción de inventario para carnicerías de gestión independiente.
+<img src="docs/Imagenes%20Proyecto/Logo%20NexuStock.png" alt="NexuStock" width="340">
 
-Proyecto APT (Capstone PTY4614) — Ingeniería en Informática, Duoc UC, sede Alameda. Docente: Felipe Krauss Benavente.
+### Gestión predictiva de inventario para carnicerías independientes
 
-![Dashboard de NexuStock](docs/capturas/10-dashboard.png)
+**capstone_2026_duoc_alameda** · Capstone 2026 · Ingeniería en Informática · Duoc UC, sede Alameda
 
-| | |
-| --- | --- |
-| **Demo en línea** | https://nexustock-omega.vercel.app (frontend) · https://nexustock-api.onrender.com/api/health (API) |
-| **Metodología** | Cascada (requerimientos → diseño → construcción → pruebas → despliegue → cierre) con control de cambios |
-| **Equipo** | Ignacio Mella (Software Engineer) · Manuel Bustamante (Data Scientist) |
+[![CI](https://github.com/Blackmist02/NexuStock/actions/workflows/ci.yml/badge.svg)](https://github.com/Blackmist02/NexuStock/actions/workflows/ci.yml)
+![Modelo](https://img.shields.io/badge/modelo-Random%20Forest%201.1.0-c8553d)
+![MAE](https://img.shields.io/badge/MAE-5%2C24%20kg-435a4b)
+![Metodología](https://img.shields.io/badge/metodolog%C3%ADa-cascada-8a5a12)
+![Idioma](https://img.shields.io/badge/idioma-espa%C3%B1ol-5f5748)
+
+[**Demo en línea**](https://nexustock-omega.vercel.app) · [**Conoce NexuStock**](https://nexustock-omega.vercel.app/conoce) · [**Estado de la API**](https://nexustock-api.onrender.com/api/health) · [**Evidencias**](#estructura-del-repositorio-y-evidencias)
+
+<img src="docs/capturas/10-dashboard.png" alt="Dashboard de NexuStock" width="900">
+
+</div>
 
 ---
 
 ## Contenido
 
-1. [Descripción](#descripción)
-2. [Estructura del repositorio](#estructura-del-repositorio)
-3. [Tecnologías utilizadas](#tecnologías-utilizadas)
-4. [Instrucciones para ejecutar el proyecto localmente](#instrucciones-para-ejecutar-el-proyecto-localmente)
-5. [Primeras pruebas con los CSV de prueba](#primeras-pruebas-con-los-csv-de-prueba)
-6. [Probar la plataforma desplegada (Vercel + Render + Supabase)](#probar-la-plataforma-desplegada-vercel--render--supabase)
-7. [Recorrido por las vistas](#recorrido-por-las-vistas)
-8. [Pruebas automatizadas, integración y despliegue continuo](#pruebas-automatizadas-integración-y-despliegue-continuo)
-9. [Integrantes del equipo con sus roles](#integrantes-del-equipo-con-sus-roles)
-10. [Metodología de trabajo del equipo](#metodología-de-trabajo-del-equipo)
-11. [Arquitectura de la solución](#arquitectura-de-la-solución)
+1. [Nombre del proyecto](#nombre-del-proyecto)
+2. [Descripción](#descripción)
+3. [Estructura del repositorio y evidencias](#estructura-del-repositorio-y-evidencias)
+4. [Tecnologías utilizadas](#tecnologías-utilizadas)
+5. [Instrucciones para ejecutar el proyecto localmente](#instrucciones-para-ejecutar-el-proyecto-localmente)
+6. [Integrantes del equipo con sus roles](#integrantes-del-equipo-con-sus-roles)
+7. [Metodología de trabajo del equipo (cascada)](#metodología-de-trabajo-del-equipo-cascada)
+8. [Arquitectura de la solución](#arquitectura-de-la-solución)
+9. [Recorrido por las vistas](#recorrido-por-las-vistas)
+
+---
+
+## Nombre del proyecto
+
+# NexuStock
+
+| | |
+| --- | --- |
+| **Qué es** | Sistema web de gestión y predicción de inventario para carnicerías de gestión independiente |
+| **Cliente piloto** | Carnicería **El Buen Pastor**, pyme independiente de la región de O'Higgins (datos reales 2022–2024) |
+| **Asignatura** | Capstone (APT122 / PTY4614) · Ingeniería en Informática · Duoc UC, sede Alameda · sección 001D |
+| **Docente** | Felipe Krauss Benavente |
+| **Equipo** | Ignacio Mella (Software Engineer) · Manuel Bustamante (Data Scientist) |
+| **Estado** | Requerimientos RF-01 a RF-13 implementados · demo publicada con CI/CD · Fase 3 (presentación final) |
 
 ---
 
 ## Descripción
 
-Las carnicerías de gestión independiente suelen decidir qué y cuánto comprar basándose casi exclusivamente en la intuición del encargado, sin un registro sistemático de ventas ni indicadores que respalden esa decisión. Esto genera dos problemas recurrentes de alto impacto económico: **quiebre de stock** (pérdida de ventas por agotamiento prematuro de productos perecibles) y **sobreinventario/merma** (compra excesiva de carne fresca que se descompone antes de venderse).
+> Las carnicerías independientes deciden qué y cuánto comprar casi siempre por intuición. Eso produce dos pérdidas que se repiten cada semana: **quiebres de stock** (ventas perdidas porque el producto se acabó) y **merma** (carne fresca que se compra de más y se pierde antes de venderse).
 
-**NexuStock** ataca ambos problemas combinando dos componentes en una sola solución:
+**NexuStock** reemplaza esa intuición por datos. Combina un **núcleo transaccional** (productos, inventario, ventas, compras, mermas, proveedores y usuarios con roles) con un **motor de Machine Learning** que proyecta la demanda semanal de cada producto y la convierte en **alertas** y **sugerencias de compra**: cuánto pedir, a qué proveedor y hasta qué fecha. Todo en un dashboard pensado para que una persona sin conocimientos técnicos decida la compra con un vistazo.
 
-- Un **núcleo transaccional**: productos, inventario, ventas, compras, mermas, proveedores, usuarios y roles.
-- Un **motor de Machine Learning** (Random Forest, versión 1.1.0) entrenado con los datos reales de ventas, compras y mermas 2022–2024 de la carnicería piloto, **El Buen Pastor** (pyme independiente de la región de O'Higgins), que proyecta la demanda semanal por producto considerando el calendario (feriados, Fiestas Patrias, días de pago), los tiempos de entrega de los proveedores y la vida útil de la carne.
+| | Para quién | Qué resuelve |
+| --- | --- | --- |
+| 🥩 | Dueños y encargados de carnicerías pequeñas, sin área de TI | Abastecimiento basado en datos en vez de intuición |
+| 📉 | El negocio | Menos merma por descomposición y menos ventas perdidas por desabastecimiento |
+| 🛠️ | El soporte | El Equipo NexuStock (soporte técnico) mantiene y reentrena el modelo; el cliente no necesita personal técnico |
 
-Con esa proyección el sistema genera automáticamente **sugerencias de compra** (cuánto pedir, a quién y hasta cuándo) y **alertas** con un semáforo (*Quiebre / Bajo / Óptimo*), en un dashboard pensado para que una persona sin conocimientos técnicos tome la decisión de compra con un vistazo.
+### Funcionalidades principales
 
-- **A quién va dirigido:** dueños y encargados de carnicerías de gestión independiente, negocios pequeños sin sistemas informáticos previos.
-- **Qué problema resuelve:** reemplaza el abastecimiento basado en intuición por uno apoyado en datos, reduciendo la merma por descomposición y las ventas perdidas por desabastecimiento.
+| Módulo | Qué hace |
+| --- | --- |
+| **Dashboard** | Valor del inventario, productos en quiebre o con stock bajo, demanda real vs. proyectada y sugerencias de compra |
+| **Inventario y movimientos** | Registro de ventas, compras y mermas (a mano o por CSV, con revisión previa y opción de deshacer); cada movimiento actualiza el stock en una transacción |
+| **Predicción** | Demanda semanal por producto, categoría o total, con proyección de hasta 4 meses y calendario de eventos (feriados, Fiestas Patrias, días de pago) |
+| **Alertas** | Niveles **quiebre**, **bajo** y **óptimo**; cantidad sugerida y fecha límite para pedir según el tiempo de entrega del proveedor |
+| **Precisión del modelo** | MAE en operación y registro y activación de versiones del modelo |
+| **Seguridad y equipo** | Roles `administrador`, `operador` y `ti`; contraseñas con bcrypt, sesión JWT en cookie httpOnly, protección CSRF y recuperación de contraseña |
+| **Uso en celular** | La interfaz se adapta al teléfono: las tablas pasan a tarjetas |
 
 ### Resultados del modelo
 
-Entrenado con 2022–2023 y evaluado con las 52 semanas de 2024 (error medio absoluto, kg por producto y semana):
+Random Forest **1.1.0**, entrenado con 2022–2023 y evaluado con las 52 semanas de 2024. Métrica: **error medio absoluto (MAE) en kg por producto y semana**.
 
-| Métrica | Random Forest **1.1.0** (activo) | Línea base (mismos datos) | Random Forest 1.0.0 | Línea base (datos originales) |
-| --- | --- | --- | --- | --- |
-| Semanas en general | 5,237 | 5,63 | 5,144 | 5,64 |
-| Semanas con feriados | 8,933 | 9,61 | 8,835 | 9,80 |
+| Métrica | Random Forest 1.1.0 (activo) | Línea base: promedio de 8 semanas | Mejora |
+| --- | :---: | :---: | :---: |
+| Semanas en general | **5,237 kg** | 5,63 kg | −7 % |
+| Semanas con feriados | **8,933 kg** | 9,61 kg | −7 % |
 
-La línea base es el promedio de las 8 semanas anteriores. Cada versión se compara con la línea base calculada sobre sus mismos datos: con el modelo activo, Random Forest tiene un 7 % menos de error tanto en semanas generales como con feriados. También se compararon regresión lineal (5,53 y 9,59) y Ridge (5,52 y 9,60), en [`src ML/notebooks/03_modelado.ipynb`](src%20ML/notebooks/03_modelado.ipynb).
+También se compararon regresión lineal (5,53 / 9,59) y Ridge (5,52 / 9,60) en [`03_modelado.ipynb`](<src ML/notebooks/03_modelado.ipynb>). La versión 1.1.0 trata el 18 y 19 de septiembre como días de atención (el cliente confirmó que el local abre esos días). La 1.0.0 se conserva para volver atrás.
 
-La versión 1.1.0 incorpora el 18 y 19 de septiembre como días de atención: en los datos originales aparecían sin ventas y el cliente confirmó que el local sí abre esos días, por lo que se reconstruyeron.
+<table>
+<tr>
+<td align="center"><b>−5,2 pp</b><br><sub>merma: de 6,2 % a 1,0 % de lo comprado</sub></td>
+<td align="center"><b>−0,6 pp</b><br><sub>venta perdida: de 3,3 % a 2,7 %</sub></td>
+<td align="center"><b>$8.627.638</b><br><sub>ahorro anual estimado (CLP)</sub></td>
+<td align="center"><b>48 días</b><br><sub>de ahorro pagan un año de suscripción</sub></td>
+</tr>
+</table>
 
-En una simulación día a día sobre el periodo de prueba 2024 (predicciones del modelo 1.1.0 y margen de seguridad de 20 %), usar las sugerencias de compra reduce la merma de 6,2 % a 1,0 % de lo comprado y la venta perdida de 3,3 % a 2,7 % de la demanda. El costo anual de merma y venta perdida baja de $12,78 M a $4,16 M, un ahorro estimado de $8.627.638 CLP. Es una simulación sobre los datos reales de El Buen Pastor, no una medición con NexuStock operando en el negocio (ver [`src ML/notebooks/04_evaluacion_impacto.ipynb`](src%20ML/notebooks/04_evaluacion_impacto.ipynb)).
+<sub>Simulación día a día sobre los datos reales 2024 de El Buen Pastor, con el modelo 1.1.0 y un margen de seguridad de 20 % (<a href="src%20ML/notebooks/04_evaluacion_impacto.ipynb">04_evaluacion_impacto.ipynb</a>). No es una medición con NexuStock operando en el negocio.</sub>
 
 ---
 
-## Estructura del repositorio
+## Estructura del repositorio y evidencias
 
-La estructura sigue el repositorio tipo de la asignatura (evidencias por fase, código fuente y máquinas virtuales):
+La estructura sigue el repositorio tipo de la asignatura ([capstone_2026_duoc_alameda](https://github.com/FelipeKraussDOUC/capstone_2026_duoc_alameda)): evidencias por fase, código fuente y máquinas virtuales.
 
 ```
 NexuStock/
-├── Fase 1/                     Definición del proyecto APT
-│   ├── Evidencias Grupales/        guía de definición, formativa y presentación
-│   └── Evidencias Individuales/    autoevaluaciones y diario de reflexión de cada integrante
-├── Fase 2/                     Desarrollo del proyecto APT
-│   ├── Evidencias Grupales/        guía de desarrollo e informe final
-│   ├── Evidencias Individuales/    diario de reflexión de cada integrante
-│   └── Evidencias Proyecto/        Documento 01 (requerimientos), Documento 02 (diseño UML), actas de control de avance (entregadas y revisadas por el docente), estudio de viabilidad, presentaciones y video
-├── Fase 3/                     Presentación final
-│   ├── Evidencias Grupales/        presentación final del proyecto
-│   └── Evidencias Individuales/    diario de reflexión de cada integrante
-├── src Frontend/               Next.js 16 (React 19, TypeScript): interfaz web y dashboard
-├── src Backend/                Node.js 22 + Express 5: API REST, reglas de negocio, alertas y pruebas
-├── src ML/                     Python 3.12: datos, notebooks (EDA y modelado), modelo y motor de predicción
-├── Maquinas virtuales/         Docker: docker-compose, Dockerfiles, esquema SQL, .env.example y su README
-├── docs/                       capturas de este README, identidad visual y mockups
-└── .github/workflows/          integración continua (CI), despliegue continuo (CD) y calentado de la demo
+├── Fase 1/                    Definición del proyecto
+│   ├── Evidencias Grupales/
+│   └── Evidencias Individuales/
+├── Fase 2/                    Desarrollo del proyecto
+│   ├── Evidencias Grupales/
+│   ├── Evidencias Individuales/
+│   └── Evidencias Proyecto/       documentos en cascada, actas, viabilidad, presentaciones y video
+├── Fase 3/                    Presentación final
+│   ├── Evidencias Grupales/
+│   └── Evidencias Individuales/
+├── src Frontend/              Next.js 16 · interfaz web y dashboard
+├── src Backend/               Node.js 22 + Express 5 · API REST, reglas de negocio y pruebas
+├── src ML/                    Python 3.12 · datos, notebooks, modelo y motor de predicción
+├── Maquinas virtuales/        Docker · docker-compose, Dockerfiles, esquema SQL y .env.example
+├── docs/                      capturas, logos, paleta de colores y mockups
+└── .github/workflows/         integración y despliegue continuo
 ```
 
-Cada carpeta de código tiene su propio README con el detalle técnico: [src Backend](src%20Backend/README.md) (endpoints, roles, reglas de cálculo), [src ML](src%20ML/README.md) (modelo, contrato con el backend, validación) y [Maquinas virtuales](Maquinas%20virtuales/README.md) (Docker, puertos y variables).
+### Fase 1 · Definición del proyecto
+
+| Carpeta | Evidencia |
+| --- | --- |
+| [Evidencias Grupales](<Fase 1/Evidencias Grupales>) | 1.4 Formativa de la Fase 1 · 1.5 Guía de definición del proyecto APT · Presentación del proyecto |
+| [Evidencias Individuales](<Fase 1/Evidencias Individuales>) | 1.1 Autoevaluación de competencias · 1.2 Diario de reflexión · 1.3 Autoevaluación (Ignacio Mella y Manuel Bustamante) |
+
+### Fase 2 · Desarrollo del proyecto
+
+| Carpeta | Evidencia |
+| --- | --- |
+| [Evidencias Grupales](<Fase 2/Evidencias Grupales>) | 2.4 Guía de desarrollo del proyecto APT · 2.6 Informe final del proyecto APT |
+| [Evidencias Individuales](<Fase 2/Evidencias Individuales>) | 2.1 Diario de reflexión de la Fase 2 (Ignacio Mella y Manuel Bustamante) |
+| [Evidencias Proyecto](<Fase 2/Evidencias Proyecto>) | Ver detalle abajo |
+
+<details open>
+<summary><b>Fase 2 / Evidencias Proyecto</b></summary>
+
+| Tipo | Archivo | Contenido |
+| --- | --- | --- |
+| 📘 Requerimientos | [Documento 01 - Documento de Requerimientos Simplificado](<Fase 2/Evidencias Proyecto/Documento 01 - Documento de Requerimientos Simplificado.docx>) | Requerimientos funcionales RF-01 a RF-13 y no funcionales (estándar IEEE 830) |
+| 📗 Diseño | [Documento 02 - Documento de Diseño](<Fase 2/Evidencias Proyecto/Documento 02 - Documento de Diseño.docx>) | Diseño basado en UML: casos de uso, clases, secuencia, componentes, despliegue y modelo de datos v5 |
+| 📝 Control de avance | [Acta 1 · estudiantes](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_1_Estudiantes.pdf>) · [Acta 1 · revisión docente](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_1_Revisión_Docente.pdf>) | 4 actas entregadas por el equipo y 3 revisadas por el docente |
+| | [Acta 2 · estudiantes](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_2_Estudiantes.pdf>) | |
+| | [Acta 3 · estudiantes](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_3_Estudiantes_Entrega_atrasada.pdf>) · [Acta 3 · revisión docente](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_3_Revisión_Docente.pdf>) | |
+| | [Acta 4 · estudiantes](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_4_Estudiantes.pdf>) · [Acta 4 · revisión docente](<Fase 2/Evidencias Proyecto/Acta_de_control_de_avance_4_Revisión_Docente.pdf>) | |
+| 📊 Viabilidad | [Estudio de viabilidad](<Fase 2/Evidencias Proyecto/NexuStock - Estudio de viabilidad.docx>) | Viabilidad técnica, económica y operativa |
+| | [Evaluación económica](<Fase 2/Evidencias Proyecto/NexuStock - Evaluación económica.xlsx>) | Flujo de caja a 5 años por escenario, VAN, TIR, ROI y sensibilidad |
+| | [Comparativa cloud y TCO 3 años](<Fase 2/Evidencias Proyecto/NexuStock - Comparativa cloud y TCO 3 años.xlsx>) | Comparación de proveedores cloud y costo total de propiedad |
+| | [Informe de viabilidad (Gesti)](<Fase 2/Evidencias Proyecto/NexuStock - Informe de viabilidad (Gesti).pdf>) | Resumen del estudio de viabilidad generado en Gesti – Workspace, la plataforma de gestión de proyectos del equipo |
+| 🎤 Presentaciones | [Presentación 1 - Versión anterior](<Fase 2/Evidencias Proyecto/NexuStock - Presentación 1 - Versión anterior.pptx>) · [Presentación 2 - Semana 13](<Fase 2/Evidencias Proyecto/NexuStock - Presentación 2 - Semana 13.pptx>) | Presentaciones de avance de la Fase 2 |
+| 🎬 Video | [Video demostrativo](<Fase 2/Evidencias Proyecto/Video demostrativo.mp4>) | Recorrido por la plataforma |
+
+</details>
+
+### Fase 3 · Presentación final
+
+| Carpeta | Evidencia |
+| --- | --- |
+| [Evidencias Grupales](<Fase 3/Evidencias Grupales>) | [Presentación final del proyecto](<Fase 3/Evidencias Grupales/PresentaciónProyecto.pptx>) |
+| [Evidencias Individuales](<Fase 3/Evidencias Individuales>) | 3.1 Diario de reflexión de la Fase 3 (Ignacio Mella y Manuel Bustamante) |
+
+Cada carpeta de código tiene su propio README con el detalle técnico: [src Backend](<src Backend/README.md>) (endpoints, roles y reglas de cálculo), [src ML](<src ML/README.md>) (modelo, contrato con el backend y validación) y [Maquinas virtuales](<Maquinas virtuales/README.md>) (Docker, puertos y variables).
 
 ---
 
 ## Tecnologías utilizadas
 
-| Componente | Tecnología | Por qué |
+<p>
+<img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js">
+<img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React">
+<img src="https://img.shields.io/badge/TypeScript-estricto-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
+<img src="https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white" alt="Node.js">
+<img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express">
+<img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+<img src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
+<img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker">
+<img src="https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white" alt="GitHub Actions">
+<img src="https://img.shields.io/badge/Vercel-frontend-000000?logo=vercel&logoColor=white" alt="Vercel">
+<img src="https://img.shields.io/badge/Render-API-46E3B7?logo=render&logoColor=black" alt="Render">
+<img src="https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white" alt="Supabase">
+</p>
+
+| Capa | Tecnología | Por qué |
 | --- | --- | --- |
-| Frontend | **Next.js 16 · React 19 · TypeScript** | Interfaz rápida para un dashboard con gráficos, tablas y formularios de carga; el servidor de Next reenvía `/api/*` al backend, así la cookie de sesión viaja en el mismo origen. |
-| Backend | **Node.js 22 · Express 5** | API REST liviana que concentra la lógica de negocio (stock, semáforo, sugerencias, alertas), la autenticación (JWT en cookie httpOnly, bcrypt, CSRF, límite de intentos) y la orquestación del modelo. |
-| Base de datos | **PostgreSQL 16** | Control transaccional del inventario: cada venta, compra o merma actualiza el stock en una transacción. Modelo v5 con 12 tablas. |
-| Machine Learning | **Python 3.12 · pandas · scikit-learn (Random Forest) · joblib · Jupyter** | Análisis exploratorio, ingeniería de variables y modelo de demanda semanal. El backend lo ejecuta como proceso hijo (`predict.py --servidor`), sin un servidor Python aparte; si no responde en 2 s usa el promedio histórico. |
-| Contenedores | **Docker · Docker Compose** | El mismo entorno en cualquier equipo y la misma imagen del backend en local y en la nube. |
-| CI/CD | **GitHub Actions** | Lint, pruebas, validación del modelo, build y construcción de imágenes en cada push; redespliegue automático de la demo al fusionar en `main`. |
-| Nube (demo) | **Vercel** (frontend) · **Render** (API + motor ML) · **Supabase** (PostgreSQL) | Planes gratuitos para la etapa demo (escenario A de la evaluación TCO). |
-| Gestión | **Git / GitHub** (ramas `Features/*` y pull requests aprobados por ambos) · tablero **Kanban** | Control de versiones y seguimiento de las tareas del plan en cascada. |
+| **Frontend** | Next.js 16 (App Router) · React 19 · TypeScript · CSS propio con temas oscuro y crema · gráficos SVG propios | Dashboard rápido con tablas, gráficos y formularios de carga. Next reenvía `/api/*` al backend, así la cookie de sesión viaja en el mismo origen |
+| **Backend** | Node.js 22 · Express 5 · `pg` · zod · JWT · bcryptjs · helmet | API REST con la lógica de negocio (stock, niveles, sugerencias y alertas), la autenticación y la orquestación del modelo |
+| **Base de datos** | PostgreSQL 16 | Control transaccional del inventario: cada venta, compra o merma actualiza el stock en una transacción. Esquema v5 de 12 tablas |
+| **Machine Learning** | Python 3.12 · pandas · scikit-learn (Random Forest) · joblib · Jupyter | Análisis exploratorio, variables de calendario y modelo de demanda semanal. El backend lo ejecuta como proceso hijo; si no responde en 2 s usa el promedio histórico |
+| **Contenedores** | Docker · Docker Compose | El mismo entorno en cualquier equipo y la misma imagen del backend en local y en la nube |
+| **CI/CD** | GitHub Actions | Lint, pruebas, validación del modelo y build en cada push; redespliegue de la demo al fusionar en `main` |
+| **Cloud (demo)** | Vercel · Render · Supabase | Planes gratuitos para la etapa demo. El destino productivo según la evaluación TCO es Azure Chile Central (fase futura) |
+| **Gestión** | Git y GitHub · Gesti – Workspace (Kanban y Gantt) | Ramas por integrante con pull requests aprobados por ambos y seguimiento del plan en cascada |
 
 ---
 
 ## Instrucciones para ejecutar el proyecto localmente
 
-El entorno local corre con Docker: PostgreSQL y el backend (API + motor ML) en contenedores, y el frontend con `npm run dev`. El detalle de cada archivo está en [Maquinas virtuales/README.md](Maquinas%20virtuales/README.md).
+El entorno local corre con Docker: PostgreSQL y el backend (API + motor ML) en contenedores, y el frontend con `npm run dev`. El detalle de cada archivo está en [Maquinas virtuales/README.md](<Maquinas virtuales/README.md>).
 
 ### Requisitos previos
 
-- [Git](https://git-scm.com/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (abierto y con el motor corriendo)
-- [Node.js 22 LTS](https://nodejs.org/) (incluye npm)
-- Python **no** es necesario: la carga de datos históricos también corre en un contenedor.
+| Herramienta | Versión |
+| --- | --- |
+| [Git](https://git-scm.com/) | cualquiera reciente |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | abierto y con el motor corriendo |
+| [Node.js](https://nodejs.org/) | 22 LTS (incluye npm) |
+| Python | no es necesario: la carga de datos también corre en un contenedor |
 
-### Paso 1 — Clonar el repositorio
+### 1. Clonar el repositorio
 
 ```bash
 git clone https://github.com/Blackmist02/NexuStock.git
 cd NexuStock
 ```
 
-### Paso 2 — Levantar la base de datos, el backend y el frontend
+### 2. Levantar la base de datos, el backend y el frontend
 
-**Windows:** doble clic en `Maquinas virtuales/iniciar-servidor.bat`. Hace todo lo de este paso y abre el navegador.
-
-**Cualquier sistema operativo:**
+> **Windows:** doble clic en `Maquinas virtuales/iniciar-servidor.bat`. Hace todo este paso y abre el navegador.
 
 ```bash
 cd "Maquinas virtuales"
 cp .env.example .env                 # en Windows (cmd): copy .env.example .env
-docker compose up -d --build         # PostgreSQL en el puerto 5433 y API en el 4000 (la primera vez tarda unos minutos)
+docker compose up -d --build         # PostgreSQL en el puerto 5433 y API en el 4000
 
 cd "../src Frontend"
 npm install
@@ -140,251 +234,285 @@ npm run dev                          # frontend en http://localhost:3000
 
 Comprobación: http://localhost:4000/api/health debe responder `{"status":"OK", ..., "database":"OK"}`.
 
-### Paso 3 — Crear la cuenta de administrador
+### 3. Crear la cuenta de administrador
 
 Abrir http://localhost:3000. La base parte vacía, así que la página lleva a **Crear cuenta**: la primera cuenta es la de administrador y pide el nombre de la carnicería. Después el registro público se cierra y el resto del equipo se crea en *Configuración → Equipo*.
 
-![Crear la primera cuenta](docs/capturas/01-crear-cuenta.png)
-
-Al entrar, el dashboard aparece vacío: todavía no hay productos ni movimientos.
-
-![Dashboard vacío](docs/capturas/02-dashboard-vacio.png)
-
-### Paso 4 — Cargar los datos históricos reales
-
-Desde la carpeta `Maquinas virtuales`:
+### 4. Cargar los datos históricos reales
 
 ```bash
+cd "Maquinas virtuales"
 docker compose --profile carga run --rm carga --hasta 2024-09-22
 docker compose restart backend
 ```
 
-El primer comando carga el catálogo (24 productos y 15 proveedores), el calendario de eventos, el modelo de demanda 1.1.0 y las ventas, compras y mermas reales de la carnicería piloto desde el 01-01-2022 hasta el **22-09-2024** (96.998 ventas, 8.743 compras y 1.926 mermas). La primera vez tarda unos 2 minutos. Al terminar sugiere la fecha del sistema 2024-09-23.
-
-El segundo reinicia el backend para que tome el modelo recién registrado. **No hay que saltarse este paso:** sin él, la predicción sigue usando el promedio histórico (el dashboard lo indica como «Demanda proyectada (promedio histórico)»).
+El primer comando carga el catálogo (24 productos y 15 proveedores), el calendario de eventos, el modelo 1.1.0 y las ventas, compras y mermas reales de la carnicería piloto entre el 01-01-2022 y el **22-09-2024** (96.998 ventas, 8.743 compras y 1.926 mermas). El segundo reinicia el backend para que tome el modelo recién registrado: sin ese paso la predicción usa el promedio histórico.
 
 > Con Python 3.12 instalado, la misma carga se puede hacer con `cd "src ML"`, `pip install -r requirements-dev.txt` y `python cargar_bd.py --hasta 2024-09-22`.
 
----
+<details>
+<summary><b>Primeras pruebas con los CSV de prueba</b></summary>
 
-## Primeras pruebas con los CSV de prueba
+<br>
 
-La prueba simula el uso real de la plataforma: el sistema está en el **lunes 23-09-2024** con la historia cargada hasta el domingo anterior, y el encargado sube las ventas, compras y mermas de esa semana para obtener la proyección y las sugerencias de compra de la semana siguiente.
-
-Los archivos de prueba están versionados en [`src ML/data/plantillas para testing/`](src%20ML/data/plantillas%20para%20testing/) (con un README que explica cuál usar), en el mismo formato que las plantillas que descarga la plataforma (separador `;` y coma decimal, como los guarda Excel):
+La prueba simula el uso real: el sistema está en el **lunes 23-09-2024**, con la historia cargada hasta el domingo anterior, y el encargado sube las ventas, compras y mermas de esa semana. Los archivos están en [`src ML/data/plantillas para testing/`](<src ML/data/plantillas para testing/>), en el mismo formato que las plantillas que descarga la plataforma.
 
 | Archivo | Contenido (23 al 29-09-2024) |
 | --- | --- |
-| `ventas_2024-09-23_2024-09-29.csv` | 617 ventas (727 kg) · `fecha;hora;producto;cantidad;precio_unitario_clp` |
-| `compras_2024-09-23_2024-09-29.csv` | 57 compras (828,1 kg) · `fecha;hora;producto;cantidad;costo_unitario_clp;proveedor` |
-| `mermas_2024-09-23_2024-09-29.csv` | 12 mermas (77,7 kg) · `fecha;hora;producto;cantidad;motivo;costo_unitario_clp` |
+| `ventas_2024-09-23_2024-09-29.csv` | 617 ventas (727 kg) |
+| `compras_2024-09-23_2024-09-29.csv` | 57 compras (828,1 kg) |
+| `mermas_2024-09-23_2024-09-29.csv` | 12 mermas (77,7 kg) |
 
-### Prueba 1 — Fijar la fecha del sistema
-
-En **Configuración → Fecha del sistema**, elegir `23-09-2024` y presionar *Guardar fecha*. Como los datos son históricos, «hoy» en NexuStock es una fecha de referencia (se ve en la barra lateral y arriba a la derecha con la etiqueta `ref.`).
-
-### Prueba 2 — Cargar la semana por CSV
-
-En **Configuración → Carga de datos (CSV)**:
-
-1. Presionar **Elegir archivo** en cada fila (ventas, compras y mermas) y seleccionar el CSV correspondiente. Cada fila muestra el nombre y tamaño del archivo elegido; *Plantilla* descarga el formato vacío.
-2. En *Cargar hasta (incluido)* elegir `29-09-2024`, o presionar el atajo **1 semana** (cuenta desde el día siguiente al último cargado), y dejar marcado **Mover la fecha del sistema al día siguiente de la carga**.
-3. Presionar **Revisar archivos**. La plataforma valida los archivos sin guardar nada y muestra qué va a importar:
+1. **Configuración → Fecha del sistema:** elegir `23-09-2024` y *Guardar fecha*. Como los datos son históricos, «hoy» en NexuStock es una fecha de referencia.
+2. **Configuración → Carga de datos (CSV):** elegir los tres archivos, cargar hasta `29-09-2024` (o el atajo **1 semana**), dejar marcado *Mover la fecha del sistema* y presionar **Revisar archivos**. La plataforma valida sin guardar nada y muestra qué va a importar.
+3. Presionar **Importar 686 movimientos**. Todo se aplica en una sola transacción y la fecha pasa al **30-09-2024**.
+4. Revisar el **Dashboard**, **Predicción → Demanda y alertas** (debe indicar *«Proyección con el modelo RandomForestRegressor 1.1.0»*), **Precisión del modelo** y **Alertas**.
 
 ![Revisión de la carga de CSV](docs/capturas/04-carga-csv.png)
 
-4. Presionar **Importar 686 movimientos**. Todo se aplica en una sola transacción (si algo falla no se guarda nada) y la fecha del sistema pasa al **30-09-2024**.
+Para repetir: **Configuración → Carga de datos → Deshacer movimientos desde una fecha**, elegir `23-09-2024` y *Deshacer 686 movimientos*. Para empezar de cero: `docker compose down -v` en `Maquinas virtuales` (borra la base local) y volver al paso 2.
 
-Resultado esperado: 617 ventas, 57 compras y 12 mermas importadas, stock actualizado de los 24 productos y alertas recalculadas. Subir los mismos archivos otra vez no duplica nada: solo se importa lo posterior a lo ya cargado.
+</details>
 
-### Prueba 3 — Revisar la proyección y las sugerencias
+<details>
+<summary><b>Probar la plataforma desplegada (Vercel + Render + Supabase)</b></summary>
 
-- **Dashboard:** valor del inventario, productos en quiebre y con stock bajo, tendencia real vs. proyectada (*Demanda proyectada (modelo de ML)*), semáforo y sugerencias de compra con proveedor y fecha límite para pedir.
-- **Predicción → Demanda y alertas:** debe indicar *«Proyección con el modelo RandomForestRegressor 1.1.0»*, con la venta real, las predicciones registradas de las semanas pasadas y la proyección desde la semana del 30-09.
-- **Predicción → Precisión del modelo:** MAE del modelo en operación.
-- **Alertas:** atender o descartar una alerta (solo administrador).
-- **Registrar venta / Registrar compra** (botones del dashboard, del inventario y del detalle de cada producto): registrar un movimiento a mano y ver cómo cambia el stock y el semáforo del producto.
-
-![Predicción con el modelo 1.1.0](docs/capturas/15-prediccion.png)
-
-### Repetir la prueba
-
-En **Configuración → Carga de datos → Deshacer movimientos desde una fecha**, elegir `23-09-2024`, presionar *Revisar* y luego *Deshacer 686 movimientos*. Se borran los movimientos de esa semana, el stock vuelve a como estaba y la fecha del sistema regresa al 23-09-2024; después se pueden volver a subir los mismos archivos.
-
-![Deshacer movimientos desde una fecha](docs/capturas/06-deshacer-revision.png)
-
-Para empezar completamente de cero: `docker compose down -v` en `Maquinas virtuales` (borra la base local) y volver al paso 2.
-
----
-
-## Probar la plataforma desplegada (Vercel + Render + Supabase)
-
-La misma versión está publicada en servicios gratuitos para la evaluación:
+<br>
 
 | Componente | Servicio | URL |
 | --- | --- | --- |
 | Frontend | Vercel | https://nexustock-omega.vercel.app |
-| API + motor ML | Render (Docker, región Virginia) | https://nexustock-api.onrender.com/api/health |
-| Base de datos | Supabase (PostgreSQL, us-east-1) | sin acceso público (RLS activo, solo la API se conecta) |
+| API + motor ML | Render (Docker) | https://nexustock-api.onrender.com/api/health |
+| Base de datos | Supabase (PostgreSQL, RLS activo) | sin acceso público: solo la API se conecta |
 
-La demo tiene cargados los datos reales hasta septiembre de 2024 y el modelo 1.1.0 activo, con la fecha del sistema a fines de septiembre de 2024. También tiene una página pública de presentación sin iniciar sesión: https://nexustock-omega.vercel.app/conoce
+La demo tiene los datos reales hasta septiembre de 2024 y el modelo 1.1.0 activo. La página pública https://nexustock-omega.vercel.app/conoce presenta el proyecto sin iniciar sesión.
 
-### Credenciales de acceso para la evaluación
+**Credenciales:** la cuenta de administrador (`admin@nexustock.cl`) y las cuentas por rol se entregan directamente al docente y a la comisión. Sus contraseñas no se publican porque el repositorio es público.
 
-Para probar todas las funcionalidades se usa la cuenta de **administrador de la plataforma** (`admin@nexustock.cl`). **Su contraseña no se publica en este repositorio**: el repositorio es público y la cuenta de administrador puede borrar datos, crear usuarios y cambiar contraseñas. Las credenciales se entregan directamente al docente y a la comisión evaluadora junto con la entrega del proyecto. Si no las tienes, pídelas al equipo (Manuel Bustamante o Ignacio Mella).
+**Antes de empezar:** Render Free apaga el backend tras 15 minutos sin uso; la primera petición puede tardar hasta 1 minuto. Antes de presentar, el equipo ejecuta *Actions → Calentar demo*.
 
-La demo también tiene cuentas por rol para revisar los permisos (*Dueño*, *TI* y *Usuario/operador*); se entregan por el mismo canal.
+Las mismas pruebas con CSV se aplican en la demo: primero deshacer desde el `23-09-2024` y luego importar los tres archivos. Al terminar, los datos quedan iguales que antes.
 
-### Antes de empezar
+</details>
 
-Render Free apaga el backend después de 15 minutos sin uso. La primera petición puede tardar hasta **1 minuto** mientras despierta; si el login no responde, esperar y reintentar. Antes de una presentación, el equipo ejecuta *Actions → Calentar demo*. El inicio de sesión tarda unos 2–3 s (el cifrado de contraseñas usa bcrypt con costo 12 en una CPU compartida: desviación aceptada para la demo).
+<details>
+<summary><b>Pruebas automatizadas, integración y despliegue continuo</b></summary>
 
-### Aplicar las mismas pruebas en la demo
-
-Los CSV son los mismos de [`src ML/data/plantillas para testing/`](src%20ML/data/plantillas%20para%20testing/) (descargarlos desde GitHub con *Download raw file*). Si se deshace desde una fecha anterior al 23-09-2024, hay que subir las plantillas del **año completo** (`*_2024-01-01_2024-09-29.csv`): las de la semana dejarían días sin movimientos y la revisión lo avisa con «Faltan movimientos…».
-
-1. Entrar en https://nexustock-omega.vercel.app/login con la cuenta de administrador.
-2. **Configuración → Carga de datos → Deshacer movimientos desde una fecha:** elegir `23-09-2024`, *Revisar* y *Deshacer*. La demo ya tiene esa semana cargada; esto la quita y deja la fecha del sistema en el 23-09-2024.
-3. Seguir la [Prueba 2](#prueba-2--cargar-la-semana-por-csv) y la [Prueba 3](#prueba-3--revisar-la-proyección-y-las-sugerencias) con los tres archivos: *Revisar archivos* → *Importar* → revisar dashboard, predicción y alertas.
-
-Al terminar, los movimientos y el stock de la demo quedan iguales que antes (la semana se borra y se vuelve a cargar con los mismos archivos) y la fecha del sistema queda en el 30-09-2024. Mientras se hace la prueba, cualquier otra persona conectada ve los cambios.
-
-Otras pruebas útiles en la demo:
-
-- **Roles:** con las cuentas por rol, comprobar que un operador puede registrar ventas y compras pero no cambiar la configuración ni atender alertas, y que TI puede registrar modelos pero no cargar CSV (tabla completa en *Configuración → Permisos por rol*).
-- **Recuperar contraseña:** la demo no tiene servidor de correo; la pantalla indica pedir un *Enlace de acceso* al administrador TI, que lo genera con el botón *Enlace de acceso* de cada usuario en *Configuración → Equipo*.
-- **Panel de la API:** https://nexustock-api.onrender.com/api/health abierto en el navegador (con sesión de administrador o TI) muestra el estado de la API, la base y el motor ML, una consola para probar endpoints y pruebas rápidas de seguridad.
-
----
-
-## Recorrido por las vistas
-
-Capturas tomadas en un entorno local recién levantado con los pasos de este README (fecha del sistema 30-09-2024, después de la carga de prueba).
-
-### En el celular
-
-La interfaz se adapta al teléfono: barra superior con el menú, el logo y el cambio de tema; encabezados con la búsqueda a todo el ancho y los botones en grilla; y las tablas pasan a ser **tarjetas** (una por fila, con el nombre de cada dato sobre su valor), para leer todo sin desplazarse hacia los lados. En tableta y computador se mantiene el formato de tabla.
-
-![NexuStock en el celular: dashboard, inventario en tarjetas, predicción y carga de datos](docs/capturas/20-movil.png)
-
-### En el computador
-
-| Vista | Captura |
-| --- | --- |
-| **Inicio de sesión** — acceso con correo y contraseña, tema oscuro o crema. | ![Login](docs/capturas/00-login.png) |
-| **Recuperar contraseña** — enlace de un solo uso por correo; sin servidor de correo, indica pedir un enlace al TI. | ![Recuperar contraseña](docs/capturas/07-recuperar-contrasena.png) |
-| **Conoce NexuStock** — página pública de presentación (sin iniciar sesión). | ![Conoce](docs/capturas/08-conoce.png) |
-| **Dashboard** — KPIs, tendencia real vs. proyectada, semáforo y sugerencias de compra. | ![Dashboard](docs/capturas/10-dashboard.png) |
-| **Inventario** — stock, nivel (Quiebre/Bajo/Óptimo), filtros, exportación y registro de ventas y compras. | ![Inventario](docs/capturas/11-inventario.png) |
-| **Detalle de producto** — serie de 30 días, movimientos y sugerencia de compra. | ![Detalle de producto](docs/capturas/12-detalle-producto.png) |
-| **Proveedores** — lead time y días hábiles de entrega (base de la fecha límite para pedir). | ![Proveedores](docs/capturas/13-proveedores.png) |
-| **Alertas** — alertas activas e historial; atender o descartar. | ![Alertas](docs/capturas/14-alertas.png) |
-| **Predicción** — demanda real, predicciones registradas y proyección hasta 4 meses, por total, categoría o producto. | ![Predicción](docs/capturas/15-prediccion.png) |
-| **Calendario** — feriados y eventos que usa el modelo (Fiestas Patrias, Semana Santa, propios). | ![Calendario](docs/capturas/16-calendario.png) |
-| **Precisión del modelo** — MAE en operación y versiones del modelo (registro y activación: rol TI). | ![Precisión del modelo](docs/capturas/17-precision-modelo.png) |
-| **Historial** — movimientos, totales y ventas por semana, con exportación a CSV. | ![Historial](docs/capturas/18-historial.png) |
-| **Configuración** — negocio, alertas, fecha del sistema, carga de datos, equipo y permisos por rol. | ![Configuración](docs/capturas/19-configuracion.png) |
-
----
-
-## Pruebas automatizadas, integración y despliegue continuo
-
-**Pruebas locales:**
+<br>
 
 ```bash
 cd "src Backend"
 npm install
-npm test                             # reglas de negocio y utilidades (sin base de datos)
+npm run lint && npm test             # reglas de negocio y utilidades (sin base de datos)
 # + API completa contra PostgreSQL (la base debe terminar en _test; se borra y recrea):
-#   docker compose exec db psql -U nexustock -c "CREATE DATABASE nexustock_test"   (desde «Maquinas virtuales»)
 #   TEST_DATABASE_URL=postgres://nexustock:nexustock_dev@localhost:5433/nexustock_test npm test
 
 cd "../src ML"
 pip install -r requirements.txt
-python tests/validar_predict.py      # predict.py reproduce las predicciones del notebook 03 → «Resultado: OK»
+python tests/validar_predict.py      # debe terminar en «Resultado: OK»
+
+cd "../src Frontend"
+npm run lint && npm run build
 ```
 
-Las pruebas de sistema contra la demo (seguridad, rendimiento, fallas del motor) y su informe están en [src Backend/test/sistema](src%20Backend/test/sistema/).
-
-**GitHub Actions** ([.github/workflows](.github/workflows/)):
+Las pruebas de sistema contra la demo (seguridad, rendimiento y fallas del motor) y su informe están en [src Backend/test/sistema](<src Backend/test/sistema/>).
 
 | Workflow | Cuándo corre | Qué hace |
 | --- | --- | --- |
-| **CI** ([ci.yml](.github/workflows/ci.yml)) | Cada push a `main` o `Features/*` y cada pull request a `main` | Backend: ESLint y pruebas unitarias y de API contra un PostgreSQL 16 descartable. Motor ML: `validar_predict.py`. Frontend: `tsc`, ESLint y `next build`. Luego construye las imágenes Docker de producción del backend y del frontend. |
-| **CD** ([cd.yml](.github/workflows/cd.yml)) | Cuando CI termina en verde sobre `main`, o a mano | Redespliega la demo: backend en Render (deploy hook) y frontend en Vercel (CLI desde `src Frontend`, con los secretos `VERCEL_*`; sin ellos se publica a mano, ver [Maquinas virtuales](Maquinas%20virtuales/README.md#imágenes-de-producción)), y prueba `/api/health` en la URL pública. |
-| **Calentar demo** ([demo-calentar.yml](.github/workflows/demo-calentar.yml)) | A mano, antes de presentar | Despierta el backend de Render Free. |
+| [**CI**](.github/workflows/ci.yml) | Cada push a `main` o `Features/*` y cada pull request | Lint y pruebas del backend contra un PostgreSQL 16 descartable, validación del modelo, `tsc`, lint y build del frontend, e imágenes Docker de producción |
+| [**CD**](.github/workflows/cd.yml) | Cuando CI termina en verde sobre `main` | Redespliega el backend en Render y el frontend en Vercel, y prueba `/api/health` |
+| [**Calentar demo**](.github/workflows/demo-calentar.yml) | A mano, antes de presentar | Despierta el backend de Render Free |
 
-**Alcance del despliegue** (acta del 16-11-2026): el proyecto llega hasta la etapa demo en servicios gratuitos. La implementación con un proveedor cloud (Azure Chile Central según la evaluación TCO, con publicación de imágenes en GHCR) requiere inversión y queda como fase futura; esa versión de `cd.yml` está en el historial (commit `48b15f6`).
+</details>
 
 ---
 
 ## Integrantes del equipo con sus roles
 
-| Integrante | Rol | Responsabilidades principales |
-| --- | --- | --- |
-| **Ignacio Mella** | Software Engineer | Arquitectura del sistema, diseño y administración de la base de datos SQL, lógica de backend del motor de movimientos e inventario, construcción de las APIs, seguridad y despliegue en la nube. |
-| **Manuel Bustamante** | Data Scientist | Limpieza y procesamiento de los datos históricos, análisis exploratorio (EDA), modelamiento predictivo de demanda, evaluación de la precisión (MAE), integración del motor ML con el backend y desarrollo del frontend/dashboard. |
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Las tareas de integración (motor de reglas, despliegue, pruebas de sistema, capacitación y pruebas de aceptación) se trabajaron en conjunto.
+### Ignacio Mella
+**Software Engineer**
+
+Arquitectura del sistema · diseño y administración de la base de datos · lógica del backend (movimientos, inventario y alertas) · construcción de la API · seguridad · despliegue en la nube
+
+</td>
+<td width="50%" valign="top">
+
+### Manuel Bustamante
+**Data Scientist**
+
+Limpieza y procesamiento de los datos históricos · análisis exploratorio · modelo predictivo de demanda · evaluación con MAE · integración del motor ML con el backend · frontend y dashboard
+
+</td>
+</tr>
+</table>
+
+Las tareas de integración (reglas de alertas, despliegue, pruebas de sistema, capacitación y pruebas de aceptación) se trabajaron en conjunto. El rol técnico que gestiona el modelo en producción lo cumple el **Equipo NexuStock (soporte técnico)**, no el cliente.
 
 ---
 
-## Metodología de trabajo del equipo
+## Metodología de trabajo del equipo (cascada)
 
-El proyecto partió con una planificación ágil (Scrum) en la Fase 1 y en la Fase 2 se replanificó a una metodología **en cascada**, más adecuada a un alcance acotado, a entregables documentales formales y a la validación con la carnicería piloto. Cada etapa se cierra con su entregable aprobado antes de pasar a la siguiente, y cualquier cambio de alcance pasa por un **control de cambios** registrado en acta.
+El proyecto se desarrolla en **cascada**: cada etapa termina con su entregable aprobado antes de pasar a la siguiente, y cualquier cambio de alcance se registra en un **control de cambios** en acta. La Fase 1 se planificó con un enfoque ágil; en la Fase 2 el equipo pasó a cascada por un alcance acotado, entregables documentales formales y la validación con la carnicería piloto.
+
+```mermaid
+flowchart LR
+    A["1 · Requerimientos<br/>Documento 01"] --> B["2 · Diseño<br/>Documento 02 (UML)"]
+    B --> C["3 · Construcción<br/>BD, API, motor ML y frontend"]
+    C --> D["4 · Pruebas<br/>unitarias, API y sistema"]
+    D --> E["5 · Despliegue<br/>demo con CI/CD"]
+    E --> F["6 · Cierre<br/>capacitación, UAT y entrega"]
+    style A fill:#fbe9e4,stroke:#c8553d
+    style B fill:#fbe9e4,stroke:#c8553d
+    style C fill:#f6f2ea,stroke:#8a5a12
+    style D fill:#f6f2ea,stroke:#8a5a12
+    style E fill:#e3ebe5,stroke:#435a4b
+    style F fill:#e3ebe5,stroke:#435a4b
+```
 
 | Etapa | Entregables principales |
 | --- | --- |
-| 1. Requerimientos | Documento 01 — Especificación de requerimientos (ERS) en cascada. |
-| 2. Diseño | Documento 02 — Diseño UML (arquitectura, casos de uso, modelo de datos v5, despliegue). |
-| 3. Construcción | Base de datos, API, motor ML (EDA, variables, modelo 1.0.0 → 1.1.0), frontend e integración. |
-| 4. Pruebas | Pruebas unitarias y de API (CI), pruebas de integración y de sistema en la demo, corrección de defectos. |
-| 5. Despliegue | Entorno demo (Vercel + Render + Supabase) con CI/CD; evaluación económica (TCO, VAN, TIR) para la etapa productiva. |
-| 6. Gestión del cambio y cierre | Capacitación por rol, pruebas de aceptación (UAT) y de usabilidad, documentación y entrega final. |
+| **1. Requerimientos** | Documento 01: requerimientos funcionales RF-01 a RF-13 y no funcionales |
+| **2. Diseño** | Documento 02: casos de uso, clases, secuencia, componentes, despliegue y modelo de datos v5 |
+| **3. Construcción** | Base de datos, API, motor ML (EDA, variables, modelo 1.0.0 → 1.1.0), frontend e integración |
+| **4. Pruebas** | Pruebas unitarias y de API en la CI, pruebas de integración y de sistema en la demo |
+| **5. Despliegue** | Demo en Vercel + Render + Supabase con CI/CD; estudio de viabilidad, evaluación económica y comparativa TCO |
+| **6. Gestión del cambio y cierre** | Capacitación por rol, pruebas de aceptación y de usabilidad, documentación y presentación final |
 
-**Seguimiento:** tablero Kanban con las tareas del plan por etapa (responsable, prioridad, fechas y dependencias) y actas de control de avance revisadas por el docente ([Fase 2/Evidencias Proyecto](Fase%202/Evidencias%20Proyecto/)).
+**Seguimiento:** plan de tareas en Gesti – Workspace (Kanban y carta Gantt con responsables, fechas y dependencias) y [actas de control de avance](<Fase 2/Evidencias Proyecto>) revisadas por el docente.
 
-**Flujo de trabajo en GitHub:** cada integrante trabaja en su rama (`Features/Manuel`, `Features/Ignacio`); a `main` solo se integra por *pull request* aprobado por ambos y con la CI en verde. Cada fusión en `main` redespliega la demo.
+**Flujo en GitHub:** cada integrante trabaja en su rama (`Features/Ignacio`, `Features/Manuel`); a `main` solo se integra por pull request aprobado por ambos y con la CI en verde. Cada fusión en `main` redespliega la demo.
+
 
 ---
 
 ## Arquitectura de la solución
 
-NexuStock separa responsabilidades en capas. El frontend nunca accede directamente al motor de Machine Learning ni a la base de datos: todo pasa por el backend, que actúa como orquestador central.
+NexuStock separa responsabilidades en capas. El frontend nunca accede directamente al motor de Machine Learning ni a la base de datos: todo pasa por el backend, que actúa como orquestador.
 
 ```mermaid
 flowchart LR
-    subgraph Navegador
-        U["Usuario<br/>(administrador, operador, TI)"]
+    U(["👤 Usuario<br/>administrador · operador · ti"])
+
+    subgraph Vercel["☁️ Vercel"]
+        FE["<b>Frontend</b><br/>Next.js 16 · React 19<br/>vistas + proxy /api/*"]
     end
 
-    subgraph Vercel["Vercel — src Frontend"]
-        FE["Next.js 16<br/>vistas + proxy /api/*"]
+    subgraph Render["☁️ Render · contenedor Docker"]
+        BE["<b>API REST</b><br/>Node.js 22 · Express 5<br/>autenticación, reglas y alertas"]
+        ML["<b>Motor ML</b><br/>Python 3.12 · predict.py<br/>Random Forest 1.1.0"]
     end
 
-    subgraph Render["Render — contenedor Docker (Maquinas virtuales/backend/Dockerfile)"]
-        BE["API REST<br/>Node.js 22 / Express 5<br/>auth, reglas, alertas"]
-        ML["Motor ML — src ML<br/>Python 3.12, predict.py<br/>Random Forest 1.1.0"]
-    end
-
-    subgraph Supabase
-        DB[("PostgreSQL 16<br/>modelo v5, 12 tablas")]
+    subgraph Supabase["☁️ Supabase"]
+        DB[("<b>PostgreSQL 16</b><br/>esquema v5 · 12 tablas")]
     end
 
     U -- HTTPS --> FE
-    FE -- "/api/* (cookie de sesión)" --> BE
-    BE -- "stdin/stdout JSON<br/>(proceso hijo)" --> ML
+    FE -- "/api/* · cookie de sesión" --> BE
+    BE -- "JSON por stdin/stdout<br/>proceso hijo · tope 2 s" --> ML
     BE -- "SQL con TLS" --> DB
+
+    style FE fill:#fbe9e4,stroke:#c8553d
+    style BE fill:#f6f2ea,stroke:#8a5a12
+    style ML fill:#e3ebe5,stroke:#435a4b
+    style DB fill:#eef1f8,stroke:#4169e1
 ```
 
-En local es la misma arquitectura: el frontend corre con `npm run dev` y la API, el motor y PostgreSQL en los contenedores de `Maquinas virtuales/docker-compose.yml`.
+En local la arquitectura es la misma: el frontend corre con `npm run dev` y la API, el motor y PostgreSQL en los contenedores de `Maquinas virtuales/docker-compose.yml`.
 
-**Flujo de una predicción:**
+### Flujo de una predicción
 
-1. El **frontend** pide el dashboard o la predicción a la API (`/api/dashboard`, `/api/predictions/...`).
-2. El **backend** arma las ventas semanales de las 8 semanas previas por producto y los eventos del calendario, y se los envía al **motor ML**, que mantiene el modelo cargado en memoria y responde en unos 50 ms.
-3. Si el motor no está listo, falla o tarda más de 2 s, se usa el **promedio histórico** del producto o de su categoría (respaldo, RF-11).
-4. El backend compara la demanda proyectada con el stock mediante una **capa de reglas** (margen de seguridad, vida útil, lead time y días hábiles del proveedor) y clasifica cada producto en *Quiebre*, *Bajo* u *Óptimo*, con la cantidad sugerida y la fecha límite para pedir.
-5. Las predicciones se registran en la base para medir después el error real del modelo (MAE en operación).
+```mermaid
+sequenceDiagram
+    autonumber
+    participant F as Frontend
+    participant A as API (Express)
+    participant M as Motor ML (Python)
+    participant D as PostgreSQL
+    F->>A: GET /api/dashboard
+    A->>D: ventas de las 8 semanas previas y calendario
+    A->>M: variables por producto (JSON)
+    M-->>A: demanda semanal proyectada
+    Note over A,M: si el motor falla o tarda más de 2 s,<br/>se usa el promedio histórico (RF-11)
+    A->>A: reglas de umbral: nivel, cantidad sugerida y fecha límite
+    A->>D: registra la predicción y las alertas
+    A-->>F: KPIs, niveles y sugerencias de compra
+```
 
-**Modelo de datos (12 tablas):** `usuarios`, `categorias`, `proveedores`, `productos`, `compras`, `ventas`, `mermas`, `eventos_calendario`, `modelos_ml`, `predicciones`, `alertas_inventario` y `configuracion`. El esquema completo está en [Maquinas virtuales/init.sql](Maquinas%20virtuales/init.sql) y el diseño en el Documento 02 de la Fase 2.
+**Reglas de negocio:** un producto está en **quiebre** si su stock es menor que la demanda proyectada; en **bajo** si es menor que la demanda × (1 + margen de seguridad) o que su stock mínimo; y en **óptimo** en otro caso. La cantidad sugerida es demanda × (1 + margen) − stock, acotada por la vida útil, y la fecha límite para pedir es la fecha estimada de quiebre menos el tiempo de entrega del proveedor, ajustada al día hábil anterior.
+
+### Modelo de datos (v5 · 12 tablas · 15 relaciones)
+
+```mermaid
+erDiagram
+    CATEGORIAS ||--o{ PRODUCTOS : agrupa
+    PROVEEDORES ||--o{ PRODUCTOS : abastece
+    PRODUCTOS ||--o{ VENTAS : registra
+    PRODUCTOS ||--o{ COMPRAS : registra
+    PRODUCTOS ||--o{ MERMAS : registra
+    PROVEEDORES ||--o{ COMPRAS : recibe
+    USUARIOS ||--o{ VENTAS : ingresa
+    USUARIOS ||--o{ COMPRAS : ingresa
+    USUARIOS ||--o{ MERMAS : ingresa
+    USUARIOS |o--o{ CONFIGURACION : actualiza
+    PRODUCTOS ||--o{ PREDICCIONES : proyecta
+    MODELOS_ML |o--o{ PREDICCIONES : genera
+    PRODUCTOS ||--o{ ALERTAS_INVENTARIO : alerta
+    PROVEEDORES ||--o{ ALERTAS_INVENTARIO : sugiere
+    PREDICCIONES |o--o{ ALERTAS_INVENTARIO : origina
+    EVENTOS_CALENDARIO {
+        int id_evento
+        date fecha
+        string nombre
+        string tipo
+    }
+```
+
+`EVENTOS_CALENDARIO` no tiene relaciones: el motor la lee para construir las variables de calendario. El esquema completo está en [Maquinas virtuales/init.sql](<Maquinas virtuales/init.sql>) y el diseño en el [Documento 02](<Fase 2/Evidencias Proyecto/Documento 02 - Documento de Diseño.docx>).
+
+---
+
+## Recorrido por las vistas
+
+<details open>
+<summary><b>En el celular</b></summary>
+
+<br>
+
+La interfaz se adapta al teléfono: las tablas pasan a ser tarjetas para leer todo sin desplazarse hacia los lados.
+
+![NexuStock en el celular](docs/capturas/20-movil.png)
+
+</details>
+
+<details>
+<summary><b>En el computador (13 vistas)</b></summary>
+
+<br>
+
+| Vista | Captura |
+| --- | --- |
+| **Inicio de sesión** · temas oscuro y crema | ![Login](docs/capturas/00-login.png) |
+| **Recuperar contraseña** · enlace de un solo uso | ![Recuperar contraseña](docs/capturas/07-recuperar-contrasena.png) |
+| **Conoce NexuStock** · página pública | ![Conoce](docs/capturas/08-conoce.png) |
+| **Dashboard** · KPIs, tendencia y sugerencias | ![Dashboard](docs/capturas/10-dashboard.png) |
+| **Inventario** · stock y nivel por producto | ![Inventario](docs/capturas/11-inventario.png) |
+| **Detalle de producto** · serie de 30 días y movimientos | ![Detalle de producto](docs/capturas/12-detalle-producto.png) |
+| **Proveedores** · tiempo de entrega y días hábiles | ![Proveedores](docs/capturas/13-proveedores.png) |
+| **Alertas** · activas e historial | ![Alertas](docs/capturas/14-alertas.png) |
+| **Predicción** · real, registrada y proyectada | ![Predicción](docs/capturas/15-prediccion.png) |
+| **Calendario** · feriados y eventos del modelo | ![Calendario](docs/capturas/16-calendario.png) |
+| **Precisión del modelo** · MAE y versiones | ![Precisión del modelo](docs/capturas/17-precision-modelo.png) |
+| **Historial** · movimientos y exportación CSV | ![Historial](docs/capturas/18-historial.png) |
+| **Configuración** · negocio, carga de datos, equipo y permisos | ![Configuración](docs/capturas/19-configuracion.png) |
+
+</details>
+
+---
+
+<div align="center">
+<sub>NexuStock · Capstone 2026 · Ingeniería en Informática · Duoc UC, sede Alameda<br>Ignacio Mella · Manuel Bustamante · Docente: Felipe Krauss Benavente</sub>
+</div>
